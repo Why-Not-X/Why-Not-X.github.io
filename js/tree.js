@@ -12,27 +12,19 @@ const CATS = {
   fusion:        { color: '#b87fd4', label: 'Fusion' },
 };
 
-// ── Arm angles (radians, 0 = east, clockwise) ────────────────────────────────
-// 8 arms evenly spaced + carefully separated so labels never collide
-const ARMS = {
-  perception:    -Math.PI * 0.88,   // upper-left
-  contemplation: -Math.PI * 0.57,   // upper
-  systems:       -Math.PI * 0.22,   // upper-right
-  creation:       Math.PI * 0.12,   // right
-  expression:     Math.PI * 0.44,   // lower-right
-  drive:          Math.PI * 0.76,   // lower
-  hard_craft:     Math.PI * 1.06,   // lower-left
-  hard_tech:     -Math.PI * 1.22,   // left
-};
+// ── Orbits ───────────────────────────────────────────────────────────────────
+// Each tier is a circular orbit around "Self". Radius per tier:
+const TIER_R = [0, 105, 205, 295, 375, 450, 525];
 
-// Radial distance per tier
-const TIER_R = [0, 88, 160, 232, 304, 378, 445];
+// Where each branch starts on the first orbit (degrees, 0 = east, clockwise).
+// Deliberately uneven; change these to rotate a whole branch.
+const HOME_ANGLE = {
+  perception: 208, contemplation: 266, systems: 320, creation: 12,
+  expression: 56, drive: 100, hard_tech: 136, hard_craft: 170,
+};
 
 // Node radius per tier
 const NODE_R = { 0: 26, 1: 17, 2: 14, 3: 13, 4: 12, 5: 14, 6: 15 };
-
-// Angular spread between siblings on same tier/arm (radians)
-const SPREAD = 0.185;
 
 function S(id, label, cat, tier, arm, offset, desc, shadow, requires) {
   return { id, label, cat, tier, arm, offset, desc, shadow, requires };
@@ -312,12 +304,53 @@ const NODES = [
     ['architecture_think','teaching','original_thought']),
 ];
 
+// Stable pseudo-random number in [-1, 1] from a node id, so the scatter looks
+// organic but is identical on every visit.
+function scatter(id) {
+  let h = 2166136261;
+  for (const c of id) h = Math.imul(h ^ c.charCodeAt(0), 16777619);
+  return ((h >>> 0) % 2001) / 1000 - 1;
+}
+
+const ORBIT_ANGLE = (function () {
+  const rad = d => d * Math.PI / 180, TAU = Math.PI * 2, angle = {};
+  const wrap = a => ((a % TAU) + TAU) % TAU;
+  for (let tier = 1; tier < TIER_R.length; tier++) {
+    const ring = NODES.filter(n => n.tier === tier);
+    if (!ring.length) continue;
+    // Start near the parents, then nudge off-centre.
+    ring.forEach(n => {
+      let a;
+      if (tier === 1) a = rad(HOME_ANGLE[n.arm]);
+      else {
+        const ps = n.requires.map(id => angle[id]).filter(v => v !== undefined);
+        a = Math.atan2(ps.reduce((t, v) => t + Math.sin(v), 0), ps.reduce((t, v) => t + Math.cos(v), 0));
+        a += rad((n.offset || 0) * 13 + scatter(n.id) * 16);
+      }
+      angle[n.id] = wrap(a);
+    });
+    // Push neighbours apart until nothing on this orbit overlaps.
+    const gap = Math.min(76 / TIER_R[tier], TAU / ring.length * 0.92);
+    for (let i = 0; i < 400 && ring.length > 1; i++) {
+      ring.sort((p, q) => angle[p.id] - angle[q.id]);
+      ring.forEach((n, j) => {
+        const m = ring[(j + 1) % ring.length];
+        const d = wrap(angle[m.id] - angle[n.id]);
+        if (d < gap) {
+          const push = (gap - d) / 2;
+          angle[n.id] = wrap(angle[n.id] - push);
+          angle[m.id] = wrap(angle[m.id] + push);
+        }
+      });
+    }
+  }
+  return angle;
+})();
+
 // ── Layout ───────────────────────────────────────────────────────────────────
 function getPos(node, cx, cy) {
   if (node.tier === 0) return { x: cx, y: cy };
-  const base = ARMS[node.arm] ?? 0;
-  const a = base + node.offset * SPREAD;
-  const r = TIER_R[node.tier];
+  const a = ORBIT_ANGLE[node.id], r = TIER_R[node.tier];
   return { x: cx + Math.cos(a) * r, y: cy + Math.sin(a) * r };
 }
 

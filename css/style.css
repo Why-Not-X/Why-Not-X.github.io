@@ -235,6 +235,32 @@ canvas.panning { cursor: grabbing; }
 .tl-bullets li { font-size: 12.5px; color: var(--text); line-height: 1.7; list-style: none; padding-left: 14px; position: relative; }
 .tl-bullets li::before { content: '—'; position: absolute; left: 0; color: var(--muted); }
 
+/* ── Life timeline (sidebar on desktop, section on mobile) ───────────────── */
+/* Hexagon photo -> connector line -> caption, zigzagging left/right down the column. */
+#life-timeline { padding: 20px 0 50px; background: var(--bg); }
+.lt-head { text-align: center; padding: 16px 24px 0; }
+.lt-title { font-size: clamp(20px, 3vw, 26px); color: var(--text-bright); margin-top: 8px; font-weight: 600; }
+.lt-list {
+  width: min(420px, calc(100% - 40px));
+  margin: 22px auto 0;
+  display: flex; flex-direction: column; gap: 26px;
+}
+.lt-item { display: flex; align-items: center; gap: 12px; text-align: left; }
+.lt-item:nth-child(even) { flex-direction: row-reverse; text-align: right; }
+
+.lt-hex {
+  flex-shrink: 0; width: 78px; height: 68px;
+  clip-path: polygon(25% 0%, 75% 0%, 100% 50%, 75% 100%, 25% 100%, 0% 50%);
+  background-color: var(--bg2); background-size: cover; background-position: center;
+  box-shadow: inset 0 0 0 1px rgba(20,30,10,0.06);
+}
+.lt-connector { flex: 0 0 16px; height: 1px; background: var(--border); }
+.lt-caption { flex: 1; min-width: 0; }
+.lt-date { font-size: 10.5px; color: var(--muted); letter-spacing: .06em; font-weight: 700; text-transform: uppercase; }
+.lt-event-title { font-size: 13.5px; font-weight: 600; color: var(--text-bright); margin-top: 2px; }
+.lt-event-desc { font-size: 12px; color: var(--text); line-height: 1.55; margin-top: 3px; }
+.lt-empty { font-size: 12px; color: var(--muted); font-style: italic; }
+
 /* ── Footer / contact ─────────────────────────────────────────────────────── */
 #contact { padding: 60px 24px 70px; text-align: center; background: var(--pink); }
 .contact-links {
@@ -256,4 +282,129 @@ footer { text-align: center; padding: 24px; font-size: 10.5px; color: var(--text
   #canvas-wrap { flex: 0 0 460px; height: 460px; border-radius: 12px 12px 0 0; }
   #panel { width: 100%; border-radius: 0 0 12px 12px; border-left: 1px solid var(--border); border-top: none; max-height: 320px; }
   .tl-item { grid-template-columns: 1fr; gap: 6px; }
+}
+
+/* Wide screens: the life timeline becomes a persistent left sidebar instead
+   of an in-flow section, and everything else shifts right to make room. */
+@media (min-width: 1150px) {
+  #life-timeline {
+    position: fixed; top: 64px; left: 0; width: 280px;
+    height: calc(100vh - 64px); overflow-y: auto;
+    background: #FFFFFF; border-right: 1px solid var(--border);
+    z-index: 10; padding: 0 0 40px;
+  }
+  .lt-head { text-align: left; padding: 22px 22px 0; }
+  .lt-list { width: auto; margin: 20px 22px 0; }
+  #hero, #tree-section, #experience, #contact, footer { margin-left: 280px; }
+}
+
+/* ══ Grid / "world" mode ═════════════════════════════════════════════════════
+   html.grid is set before first paint (see <head>). Without it the page is the
+   classic stacked scroll. Rooms are full-viewport cells on a snap grid; a
+   camera translates between them. */
+.grid, .grid body { height: 100%; overflow: hidden; overscroll-behavior: none; }
+.grid body { height: 100dvh; }
+.grid #world { position: fixed; inset: 0; overflow: hidden; }
+.grid #camera {
+  position: absolute; inset: 0;
+  transform: translate(calc(var(--cx, 0) * -100%), calc(var(--cy, 0) * -100%));
+  transition: transform .6s cubic-bezier(.65, 0, .25, 1);
+  will-change: transform;
+}
+.grid .room {
+  position: absolute; width: 100%; height: 100%;
+  left: calc(var(--rx, 0) * 100%); top: calc(var(--ry, 0) * 100%);
+  overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain;
+}
+.grid .room > section { min-height: 100%; margin: 0; }
+.grid footer { display: none; }
+.grid .hero-scroll { display: none; }
+.grid #hero, .grid #tree-section, .grid #experience, .grid #contact { margin-left: 0; }
+.grid #hero { height: 100%; }
+.grid #hero .hero-content { height: 100%; min-height: 0; padding-top: 100px; padding-bottom: 80px; }
+.grid #life-timeline {
+  position: relative; top: auto; left: auto; width: auto; height: auto;
+  border-right: 0; z-index: auto; padding: 84px 0 96px;
+}
+.grid #life-timeline .lt-head { text-align: center; padding: 16px 24px 0; }
+.grid #life-timeline .lt-list { width: min(420px, calc(100% - 40px)); margin: 22px auto 0; }
+.grid #tree-section, .grid #experience, .grid #contact { padding-bottom: 96px; }
+@media (min-width: 821px) {
+  .grid #tree-app { height: min(640px, calc(100dvh - 340px)); min-height: 420px; }
+}
+@media (prefers-reduced-motion: reduce) { .grid #camera { transition: none; } }
+
+/* Dock: minimap + view toggle */
+#dock {
+  position: fixed; right: 14px; bottom: 14px; z-index: 45;
+  display: flex; align-items: center; gap: 10px;
+  background: rgba(255,255,255,.92); border: 1px solid var(--border); border-radius: 12px;
+  padding: 8px 10px; box-shadow: var(--shadow); backdrop-filter: blur(8px);
+}
+#minimap { display: grid; gap: 4px; }
+#minimap button, #minimap span { width: 14px; height: 14px; border-radius: 4px; padding: 0; border: 1.5px solid var(--border); background: transparent; }
+#minimap span { border-style: dashed; opacity: .6; }
+#minimap button { cursor: pointer; background: var(--border); border-color: transparent; transition: background .15s, transform .15s; }
+#minimap button:hover { transform: scale(1.15); }
+#minimap button.active { background: var(--accent); }
+#view-toggle { font: inherit; font-size: 11px; color: var(--muted); background: none; border: none; cursor: pointer; letter-spacing: .03em; }
+#view-toggle:hover { color: var(--text-bright); }
+html:not(.grid) #minimap { display: none; }
+
+/* Edge arrows (desktop) */
+.edge {
+  position: fixed; z-index: 45; width: 40px; height: 40px; border-radius: 50%;
+  border: 1px solid var(--border); background: rgba(255,255,255,.92); color: var(--text);
+  font-size: 18px; line-height: 1; cursor: pointer; box-shadow: var(--shadow);
+  display: none; align-items: center; justify-content: center;
+  transition: transform .15s, border-color .15s;
+}
+.edge:hover { border-color: var(--accent); transform: scale(1.08); }
+.edge .edge-label {
+  position: absolute; white-space: nowrap; font-size: 11px; font-weight: 600; color: var(--text-bright);
+  background: #fff; border: 1px solid var(--border); border-radius: 6px; padding: 3px 8px;
+  opacity: 0; pointer-events: none; transition: opacity .15s;
+}
+.edge:hover .edge-label { opacity: 1; }
+.edge-left  { left: 12px;  top: 50%; margin-top: -20px; }
+.edge-right { right: 12px; top: 50%; margin-top: -20px; }
+.edge-up    { top: 76px;   left: 50%; margin-left: -20px; }
+.edge-down  { bottom: 14px; left: 50%; margin-left: -20px; }
+.edge-left .edge-label  { left: 48px; }
+.edge-right .edge-label { right: 48px; }
+.edge-up .edge-label    { top: 48px; }
+.edge-down .edge-label  { bottom: 48px; }
+.edge.show { display: flex; }
+html:not(.grid) .edge { display: none !important; }
+@media (max-width: 820px) { .edge { display: none !important; } }
+
+/* Timeline placeholders read as shapes even without photos (all modes) */
+.lt-item:nth-child(4n+1) .lt-hex { background-color: color-mix(in srgb, var(--accent) 55%, #fff); }
+.lt-item:nth-child(4n+2) .lt-hex { background-color: color-mix(in srgb, var(--cyan) 55%, #fff); }
+.lt-item:nth-child(4n+3) .lt-hex { background-color: color-mix(in srgb, var(--pink) 55%, #fff); }
+.lt-item:nth-child(4n+4) .lt-hex { background-color: color-mix(in srgb, var(--gold) 70%, #fff); }
+.lt-connector { background: color-mix(in srgb, var(--muted) 45%, #fff); }
+
+/* Timeline as a full room */
+.grid #life-timeline { background: var(--cream); }
+.grid #life-timeline .lt-list { width: min(560px, calc(100% - 40px)); gap: 34px; }
+.grid #life-timeline .lt-hex { width: 118px; height: 102px; }
+.grid #life-timeline .lt-connector { flex-basis: 28px; }
+.grid #life-timeline .lt-event-title { font-size: 16px; }
+.grid #life-timeline .lt-event-desc { font-size: 13px; }
+
+/* Contact room: centered; undo the inline padding-top:0 used in classic mode */
+.grid #contact { display: flex; flex-direction: column; justify-content: center; padding-top: 84px; }
+.grid #contact .sec-head { padding-top: 32px !important; margin-top: 0; width: min(620px, calc(100% - 40px)); }
+
+/* Small screens: compact nav + dock */
+@media (max-width: 820px) {
+  #nav { padding: 12px 16px; }
+  .nav-links { gap: 14px; }
+  .nav-links a { white-space: nowrap; font-size: 11px; }
+  .nav-cta { padding: 6px 10px; }
+  #dock { right: 8px; bottom: 8px; padding: 6px 8px; gap: 8px; }
+  #minimap { gap: 3px; }
+  #minimap button, #minimap span { width: 11px; height: 11px; }
+  #view-toggle { font-size: 10px; }
 }

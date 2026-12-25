@@ -1,16 +1,13 @@
 // ── Shared canvas renderer ────────────────────────────────────────────────────
 // Called by both index.html (viewer) and editor.html
-// Expects: canvas, NODES, CATS, ARMS, TIER_R, NODE_R, getPos, labelLines
+// Expects: canvas, NODES, CATS, TIER_R, NODE_R, getPos, labelLines
 //
 // Category colors (CATS) carry meaning per branch and stay fixed across themes.
-// Everything else — rings, spines, locked-node fills, off-labels — is theme-aware.
+// Everything else — orbit rings, locked-node fills, off-labels — is theme-aware.
 
 const CANVAS_THEME = {
   dark: {
-    tierRing: '#ffffff05',
-    armOn: '#ffffff0c',
-    armOff: '#ffffff04',
-    armLabelOff: '#2a2d3e',
+    tierRing: '#ffffff14',
     edgeOff: '#1d2035',
     nodeFillUnlockable: '#101320',
     nodeFillLocked: '#0b0d13',
@@ -18,10 +15,7 @@ const CANVAS_THEME = {
     labelOff: '#252838',
   },
   light: {
-    tierRing: '#00000008',
-    armOn: '#00000014',
-    armOff: '#00000007',
-    armLabelOff: '#c9cdb6',
+    tierRing: '#3c443330',
     edgeOff: '#eceee2',
     nodeFillUnlockable: '#f3f5e8',
     nodeFillLocked: '#ffffff',
@@ -30,51 +24,35 @@ const CANVAS_THEME = {
   },
 };
 
+// Link two points by sweeping radius and angle together, so links curve with
+// the orbits instead of cutting across them.
+function traceOrbitPath(ctx, p1, p2, cx, cy) {
+  ctx.beginPath();
+  ctx.moveTo(p1.x, p1.y);
+  const r1 = Math.hypot(p1.x - cx, p1.y - cy), r2 = Math.hypot(p2.x - cx, p2.y - cy);
+  if (r1 < 1 || r2 < 1) { ctx.lineTo(p2.x, p2.y); return; }
+  const a1 = Math.atan2(p1.y - cy, p1.x - cx);
+  let da = Math.atan2(p2.y - cy, p2.x - cx) - a1;
+  da = Math.atan2(Math.sin(da), Math.cos(da));
+  for (let i = 1; i <= 24; i++) {
+    const t = i / 24, r = r1 + (r2 - r1) * t, a = a1 + da * t;
+    ctx.lineTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r);
+  }
+}
+
 function drawTree(canvas, ctx, W, H, unlocked, selected, hovered, editorMode, theme) {
   const T = CANVAS_THEME[theme] || CANVAS_THEME.dark;
   const CX = W / 2, CY = H / 2;
   ctx.clearRect(0, 0, W, H);
 
-  // ── Tier rings ──
-  for (let t = 1; t <= 6; t++) {
+  // ── Orbit rings ──
+  for (let t = 1; t < TIER_R.length; t++) {
     ctx.beginPath();
     ctx.arc(CX, CY, TIER_R[t], 0, Math.PI * 2);
     ctx.strokeStyle = T.tierRing;
     ctx.lineWidth = 1;
     ctx.stroke();
   }
-
-  // ── Arm spines ──
-  Object.entries(ARMS).forEach(([arm, angle]) => {
-    const armNodes = NODES.filter(n => n.arm === arm);
-    if (!armNodes.length) return;
-    const maxT = Math.max(...armNodes.map(n => n.tier));
-    const anyOn = armNodes.some(n => unlocked.has(n.id));
-    const endR = TIER_R[maxT] + 30;
-    ctx.beginPath();
-    ctx.moveTo(CX + Math.cos(angle) * 30, CY + Math.sin(angle) * 30);
-    ctx.lineTo(CX + Math.cos(angle) * endR, CY + Math.sin(angle) * endR);
-    ctx.strokeStyle = anyOn ? T.armOn : T.armOff;
-    ctx.lineWidth = 1;
-    ctx.setLineDash([2, 8]);
-    ctx.stroke();
-    ctx.setLineDash([]);
-  });
-
-  // ── Arm labels (outermost ring) ──
-  Object.entries(ARMS).forEach(([arm, angle]) => {
-    const armNodes = NODES.filter(n => n.arm === arm && n.tier === 1);
-    if (!armNodes.length) return;
-    const root = armNodes[0];
-    const cat  = CATS[root.cat];
-    const endR = TIER_R[6] + 18;
-    const lx = CX + Math.cos(angle) * endR;
-    const ly = CY + Math.sin(angle) * endR;
-    ctx.font = '500 9px "Segoe UI", system-ui, sans-serif';
-    ctx.textAlign = 'center';
-    ctx.fillStyle = unlocked.has(root.id) ? cat.color + 'aa' : T.armLabelOff;
-    ctx.fillText(cat.label.toUpperCase(), lx, ly);
-  });
 
   // ── Edges ──
   NODES.forEach(node => {
@@ -91,9 +69,7 @@ function drawTree(canvas, ctx, W, H, unlocked, selected, hovered, editorMode, th
       const highlight = selNode || selected === reqId || hovNode || hovered === reqId;
       const canUn = !unlocked.has(node.id) && node.requires.every(r => unlocked.has(r));
 
-      ctx.beginPath();
-      ctx.moveTo(p1.x, p1.y);
-      ctx.lineTo(p2.x, p2.y);
+      traceOrbitPath(ctx, p1, p2, CX, CY);
 
       if (bothOn) {
         ctx.strokeStyle = highlight ? cat.color + 'ee' : cat.color + '50';

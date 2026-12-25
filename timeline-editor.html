@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Timeline — Editor</title>
+<style>
+:root { --bg:#FFFFFF; --bg2:#F8FFE5; --border:#E3E8C9; --text:#3c4433; --text-bright:#16231a; --muted:#6b7460; --acc:#06D6A0; --acc-text:#067a58; }
+* { box-sizing:border-box; margin:0; padding:0; }
+body { background:var(--bg); color:var(--text); font-family:'Segoe UI',system-ui,sans-serif; min-height:100vh; }
+.wrap { max-width:640px; margin:0 auto; padding:40px 20px 80px; }
+h1 { font-size:20px; font-weight:700; color:var(--text-bright); }
+.sub { font-size:12.5px; color:var(--muted); margin-top:6px; line-height:1.6; }
+
+.card { background:var(--bg2); border:1px solid var(--border); border-radius:12px; padding:18px 20px; margin-top:24px; }
+.card h2 { font-size:11px; letter-spacing:.14em; text-transform:uppercase; color:var(--muted); font-weight:700; margin-bottom:14px; }
+
+.field { margin-bottom:12px; }
+.field label { display:block; font-size:11px; color:var(--muted); margin-bottom:4px; font-weight:600; }
+.field input, .field textarea {
+  width:100%; background:#fff; border:1px solid var(--border); border-radius:6px;
+  padding:8px 10px; font-size:13px; font-family:inherit; color:var(--text); outline:none;
+}
+.field textarea { resize:vertical; min-height:56px; }
+.field input:focus, .field textarea:focus { border-color:var(--acc); }
+
+.photo-row { display:flex; align-items:center; gap:14px; }
+.photo-box {
+  flex-shrink:0; width:64px; height:56px;
+  clip-path: polygon(25% 0%, 75% 0%, 100% 50%, 75% 100%, 25% 100%, 0% 50%);
+  background:#fff; background-size:cover; background-position:center;
+  box-shadow: inset 0 0 0 1px var(--border);
+  display:flex; align-items:center; justify-content:center;
+  font-size:9px; color:var(--muted); text-align:center;
+}
+.photo-controls { flex:1; }
+.photo-controls input[type=file] { font-size:12px; }
+.photo-clear { margin-top:6px; font-size:11px; color:var(--muted); background:none; border:none; text-decoration:underline; cursor:pointer; padding:0; display:none; }
+.photo-clear.show { display:inline-block; }
+
+.add-btn {
+  width:100%; padding:10px 14px; border-radius:7px; border:1px solid var(--acc);
+  background:var(--acc); color:#07231a; font-weight:600; font-size:13px; cursor:pointer; margin-top:14px;
+}
+.add-btn:hover { opacity:.92; }
+
+.list { margin-top:24px; display:flex; flex-direction:column; gap:10px; }
+.item {
+  background:#fff; border:1px solid var(--border); border-radius:10px; padding:12px 14px;
+  display:flex; gap:12px; align-items:center;
+}
+.item-hex {
+  flex-shrink:0; width:52px; height:46px;
+  clip-path: polygon(25% 0%, 75% 0%, 100% 50%, 75% 100%, 25% 100%, 0% 50%);
+  background:var(--bg2); background-size:cover; background-position:center;
+}
+.item-body { flex:1; min-width:0; }
+.item-date { font-size:10.5px; color:var(--muted); font-weight:700; text-transform:uppercase; letter-spacing:.04em; }
+.item-title { font-size:13.5px; font-weight:600; color:var(--text-bright); margin-top:2px; }
+.item-desc { font-size:12px; color:var(--text); margin-top:3px; line-height:1.5; }
+.item-actions { display:flex; flex-direction:column; gap:4px; flex-shrink:0; }
+.item-actions button {
+  width:26px; height:26px; border-radius:5px; border:1px solid var(--border); background:#fff;
+  color:var(--muted); font-size:12px; cursor:pointer; line-height:1;
+}
+.item-actions button:hover { border-color:var(--acc); color:var(--acc-text); }
+.item-actions .del:hover { border-color:#EF476F; color:#b32b52; }
+.empty { font-size:12.5px; color:var(--muted); font-style:italic; padding:20px 0; text-align:center; }
+
+.export-row { display:flex; gap:10px; margin-top:24px; }
+.exp-btn { flex:1; padding:10px 14px; border-radius:7px; font-size:12.5px; font-weight:600; cursor:pointer; text-align:center; border:1px solid; }
+.exp-primary { border-color:var(--acc); color:var(--acc-text); background:#fff; }
+.exp-primary:hover { background:var(--bg2); }
+.exp-copy { border-color:var(--border); color:var(--muted); background:#fff; }
+.exp-copy:hover { background:var(--bg2); }
+.note { font-size:11px; color:var(--muted); line-height:1.6; margin-top:14px; }
+.back { display:inline-block; margin-bottom:18px; font-size:12px; color:var(--muted); text-decoration:none; }
+.back:hover { color:var(--text-bright); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="index.html">&larr; Back to site</a>
+  <h1>Timeline Editor</h1>
+  <p class="sub">Add, reorder, and remove events for the life timeline shown on the site (a sidebar on wide screens, a section after Experience on mobile). Photos are resized and embedded directly in the JSON — no separate upload step. Changes here stay local until you export and replace <code>timeline.json</code>.</p>
+
+  <div class="card">
+    <h2>Add an event</h2>
+    <div class="field">
+      <div class="photo-row">
+        <div class="photo-box" id="photo-preview">no photo</div>
+        <div class="photo-controls">
+          <label for="f-photo">Photo (optional)</label>
+          <input id="f-photo" type="file" accept="image/*" onchange="handlePhoto(event)" />
+          <button type="button" class="photo-clear" id="photo-clear-btn" onclick="clearPhoto()">Remove photo</button>
+        </div>
+      </div>
+    </div>
+    <div class="field">
+      <label for="f-date">Date</label>
+      <input id="f-date" type="text" placeholder="e.g. 2024, or March 2024" />
+    </div>
+    <div class="field">
+      <label for="f-title">Title</label>
+      <input id="f-title" type="text" placeholder="What happened" />
+    </div>
+    <div class="field">
+      <label for="f-desc">Description (optional)</label>
+      <textarea id="f-desc" placeholder="A sentence or two of detail"></textarea>
+    </div>
+    <button class="add-btn" onclick="addEvent()">+ Add event</button>
+  </div>
+
+  <div class="list" id="list"></div>
+
+  <div class="export-row">
+    <button class="exp-btn exp-primary" onclick="downloadJson()">⬇ Download timeline.json</button>
+    <button class="exp-btn exp-copy" onclick="copyJson()">Copy JSON</button>
+  </div>
+  <p class="note">Replace <code>timeline.json</code> at the repo root with the downloaded file, then push. Events render in the order shown here — use the arrows to reorder.</p>
+</div>
+
+<script>
+let events = [];
+let pendingPhoto = null; // data URI for the event currently being added
+
+function render() {
+  const list = document.getElementById('list');
+  if (!events.length) {
+    list.innerHTML = '<div class="empty">No events yet. Add one above.</div>';
+    return;
+  }
+  list.innerHTML = events.map((ev, i) => `
+    <div class="item">
+      <div class="item-hex"${ev.photo ? ` style="background-image:url('${ev.photo}')"` : ''}></div>
+      <div class="item-body">
+        <div class="item-date">${escapeHtml(ev.date)}</div>
+        <div class="item-title">${escapeHtml(ev.title)}</div>
+        ${ev.desc ? `<div class="item-desc">${escapeHtml(ev.desc)}</div>` : ''}
+      </div>
+      <div class="item-actions">
+        <button onclick="move(${i},-1)" ${i===0?'disabled':''} title="Move up">&uarr;</button>
+        <button onclick="move(${i},1)" ${i===events.length-1?'disabled':''} title="Move down">&darr;</button>
+        <button class="del" onclick="remove(${i})" title="Delete">&times;</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function escapeHtml(s) {
+  return (s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+// Resize/compress the chosen image client-side so it embeds reasonably in JSON.
+function handlePhoto(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const img = new Image();
+  const reader = new FileReader();
+  reader.onload = ev => { img.src = ev.target.result; };
+  img.onload = () => {
+    const maxDim = 480;
+    const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+    const w = Math.round(img.width * scale), h = Math.round(img.height * scale);
+    const canvas = document.createElement('canvas');
+    canvas.width = w; canvas.height = h;
+    canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+    pendingPhoto = canvas.toDataURL('image/jpeg', 0.82);
+    const preview = document.getElementById('photo-preview');
+    preview.style.backgroundImage = `url('${pendingPhoto}')`;
+    preview.textContent = '';
+    document.getElementById('photo-clear-btn').classList.add('show');
+  };
+  reader.readAsDataURL(file);
+}
+
+function clearPhoto() {
+  pendingPhoto = null;
+  document.getElementById('f-photo').value = '';
+  const preview = document.getElementById('photo-preview');
+  preview.style.backgroundImage = '';
+  preview.textContent = 'no photo';
+  document.getElementById('photo-clear-btn').classList.remove('show');
+}
+
+function addEvent() {
+  const date = document.getElementById('f-date').value.trim();
+  const title = document.getElementById('f-title').value.trim();
+  const desc = document.getElementById('f-desc').value.trim();
+  if (!date || !title) { alert('Date and title are required.'); return; }
+  events.push({ date, title, desc, photo: pendingPhoto || undefined });
+  document.getElementById('f-date').value = '';
+  document.getElementById('f-title').value = '';
+  document.getElementById('f-desc').value = '';
+  clearPhoto();
+  document.getElementById('f-date').focus();
+  render();
+}
+
+function move(i, dir) {
+  const j = i + dir;
+  if (j < 0 || j >= events.length) return;
+  [events[i], events[j]] = [events[j], events[i]];
+  render();
+}
+
+function remove(i) {
+  events.splice(i, 1);
+  render();
+}
+
+function buildJson() {
+  return JSON.stringify({ events }, null, 2);
+}
+
+function downloadJson() {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([buildJson()], { type: 'application/json' }));
+  a.download = 'timeline.json';
+  a.click();
+}
+
+function copyJson() {
+  navigator.clipboard.writeText(buildJson())
+    .then(() => alert('Copied! Paste into timeline.json.'))
+    .catch(() => alert('Copy failed — use Download instead.'));
+}
+
+async function loadExisting() {
+  try {
+    const r = await fetch('timeline.json?t=' + Date.now());
+    const data = await r.json();
+    events = data.events || [];
+  } catch (e) { events = []; }
+  render();
+}
+
+loadExisting();
+</script>
+</body>
+</html>

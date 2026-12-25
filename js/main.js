@@ -9,7 +9,7 @@ let W, H;
 
 // ── Pan / zoom camera ──────────────────────────────────────────────────────
 const camera = { x: 0, y: 0, scale: 1 };
-const MIN_SCALE = 0.5, MAX_SCALE = 3;
+const MIN_SCALE = 0.35, MAX_SCALE = 3;
 
 function resize() {
   const wrap = document.getElementById('canvas-wrap');
@@ -17,10 +17,17 @@ function resize() {
   const dpr = window.devicePixelRatio || 1;
   canvas.width  = W * dpr; canvas.height = H * dpr;
   canvas.style.width = W + 'px'; canvas.style.height = H + 'px';
-  camera.x = 0; camera.y = 0; camera.scale = 1;
-  redraw();
+  resetCamera();
 }
 window.addEventListener('resize', resize);
+
+// Centre on "Self", showing roughly the first three orbits.
+function resetCamera() {
+  camera.scale = Math.max(0.6, Math.min(1, Math.min(W, H) / 2 / 305));
+  camera.x = W / 2 * (1 - camera.scale);
+  camera.y = H / 2 * (1 - camera.scale);
+  redraw();
+}
 
 function redraw() {
   const dpr = window.devicePixelRatio || 1;
@@ -69,9 +76,7 @@ canvas.addEventListener('wheel', e => {
 
 document.getElementById('zoom-in').addEventListener('click', () => zoomAt(W / 2, H / 2, 1.25));
 document.getElementById('zoom-out').addEventListener('click', () => zoomAt(W / 2, H / 2, 0.8));
-document.getElementById('zoom-reset').addEventListener('click', () => {
-  camera.x = 0; camera.y = 0; camera.scale = 1; redraw();
-});
+document.getElementById('zoom-reset').addEventListener('click', resetCamera);
 
 // Click-and-drag panning (mouse). A "click" only opens a node's modal if the
 // pointer didn't move past a small threshold — otherwise it was a pan.
@@ -237,6 +242,31 @@ async function loadState() {
 }
 
 loadState();
+
+// ── Life timeline (fetched separately so it can be edited without touching code) ──
+async function loadLifeTimeline() {
+  const el = document.getElementById('lt-list');
+  try {
+    const r = await fetch('timeline.json?t=' + Date.now());
+    const data = await r.json();
+    const events = data.events || [];
+    el.innerHTML = events.length
+      ? events.map(ev => `
+          <div class="lt-item">
+            <div class="lt-hex"${ev.photo ? ` style="background-image:url('${ev.photo}')"` : ''}></div>
+            <div class="lt-connector"></div>
+            <div class="lt-caption">
+              <div class="lt-date">${ev.date}</div>
+              <div class="lt-event-title">${ev.title}</div>
+              ${ev.desc ? `<div class="lt-event-desc">${ev.desc}</div>` : ''}
+            </div>
+          </div>`).join('')
+      : '<div class="lt-empty">No events yet — add some in timeline-editor.html.</div>';
+  } catch (e) {
+    el.innerHTML = '<div class="lt-empty">Couldn\'t load timeline.json.</div>';
+  }
+}
+loadLifeTimeline();
 
 // ── Experience timeline ───────────────────────────────────────────────────
 const TIMELINE = [

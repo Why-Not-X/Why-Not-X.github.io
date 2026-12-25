@@ -1,0 +1,8 @@
+{
+  "events": [
+    { "date": "2022", "title": "Placeholder event one", "desc": "Replace this with something real — a milestone, trip, project, or turning point." },
+    { "date": "2023", "title": "Placeholder event two", "desc": "Use timeline-editor.html to add, remove, and reorder your own events." },
+    { "date": "2024", "title": "Placeholder event three", "desc": "Dates can be a year, a month + year, or a full date — whatever reads best." },
+    { "date": "2025", "title": "Placeholder event four", "desc": "Short description of what happened and why it mattered." }
+  ]
+}
