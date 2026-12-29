@@ -408,3 +408,9 @@ html:not(.grid) .edge { display: none !important; }
   #minimap button, #minimap span { width: 11px; height: 11px; }
   #view-toggle { font-size: 10px; }
 }
+
+.lt-event-link { display: inline-block; margin-top: 5px; font-size: 11.5px; font-weight: 600; color: var(--accent-text); text-decoration: none; }
+.lt-event-link:hover { text-decoration: underline; }
+
+/* Round badge art: fit inside the hexagon instead of cropping to cover it */
+.lt-hex.lt-badge { background-size: auto 91%; background-repeat: no-repeat; }

@@ -253,12 +253,13 @@ async function loadLifeTimeline() {
     el.innerHTML = events.length
       ? events.map(ev => `
           <div class="lt-item">
-            <div class="lt-hex"${ev.photo ? ` style="background-image:url('${ev.photo}')"` : ''}></div>
+            <div class="lt-hex${ev.fit === 'badge' ? ' lt-badge' : ''}"${ev.photo ? ` style="background-image:url('${ev.photo}');background-color:#fff"` : ''}></div>
             <div class="lt-connector"></div>
             <div class="lt-caption">
               <div class="lt-date">${ev.date}</div>
               <div class="lt-event-title">${ev.title}</div>
               ${ev.desc ? `<div class="lt-event-desc">${ev.desc}</div>` : ''}
+              ${ev.link ? `<a class="lt-event-link" href="${ev.link}" target="_blank" rel="noopener">View credential ↗</a>` : ''}
             </div>
           </div>`).join('')
       : '<div class="lt-empty">No events yet — add some in timeline-editor.html.</div>';
