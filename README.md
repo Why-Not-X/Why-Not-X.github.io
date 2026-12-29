@@ -1,4 +1,4 @@
-# xandercall.me — About Me
+# Xander Callahan — About Me
 
 An interactive "about me" page built around a skill tree. Every unlocked node is a
 real trait; clicking one pops out a card showing the resume evidence behind it —
@@ -15,7 +15,6 @@ js/render.js            ← Canvas drawing engine for the tree
 js/evidence.js            ← Resume-grounded evidence per node (the pop-out chart content)
 js/main.js                  ← Page wiring: tree interaction, evidence modal, experience timeline
 assets/resume.pdf              ← Downloadable résumé
-CNAME                            ← xandercall.me
 ```
 
 ## Editing your skills
@@ -35,5 +34,5 @@ S('id', 'Label', 'category', tier, 'arm', offset, 'description', 'shadow trait',
 Categories: core, perception, contemplation, systems, creation, expression, drive, hard_craft, hard_tech, fusion
 
 ## Deploying
-This is a GitHub Pages user site (`Why-Not-X.github.io`) with a custom domain (`CNAME` → xandercall.me).
+This is a GitHub Pages user site, served at https://why-not-x.github.io.
 Push to `main` and GitHub Pages redeploys automatically.
