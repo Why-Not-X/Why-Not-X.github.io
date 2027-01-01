@@ -33,7 +33,8 @@
       "title": "NUCU Build in Japan: Certificate of Excellence",
       "desc": "Ludus Labs program uniting CU Boulder and Nagoya University students to explore how AI and automation can address the challenges of shrinking societies.",
       "photo": "https://www.luduslabs.co/_next/image?url=%2Fcertificate-bl03.png&w=640&q=75",
-      "link": "https://www.luduslabs.co/certbl03"
+      "link": "https://www.luduslabs.co/certbl03",
+      "fit": "page"
     },
     {
       "date": "October 2026",

@@ -414,6 +414,8 @@ html:not(.grid) .edge { display: none !important; }
 
 /* Round badge art: fit inside the hexagon instead of cropping to cover it */
 .lt-hex.lt-badge { background-size: auto 91%; background-repeat: no-repeat; }
+/* Landscape certificates: small enough that the hexagon never cuts the corners */
+.lt-hex.lt-page { background-size: 70% auto; background-repeat: no-repeat; }
 
 /* While a swipe is in progress */
 .grid.swiping, .grid.swiping * { user-select: none; -webkit-user-select: none; cursor: grabbing !important; }

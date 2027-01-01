@@ -253,7 +253,7 @@ async function loadLifeTimeline() {
     el.innerHTML = events.length
       ? events.map(ev => `
           <div class="lt-item">
-            <div class="lt-hex${ev.fit === 'badge' ? ' lt-badge' : ''}"${ev.photo ? ` style="background-image:url('${ev.photo}');background-color:#fff"` : ''}></div>
+            <div class="lt-hex${ev.fit === 'badge' ? ' lt-badge' : ev.fit === 'page' ? ' lt-page' : ''}"${ev.photo ? ` style="background-image:url('${ev.photo}');background-color:#fff"` : ''}></div>
             <div class="lt-connector"></div>
             <div class="lt-caption">
               <div class="lt-date">${ev.date}</div>
