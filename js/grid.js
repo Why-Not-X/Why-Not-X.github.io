@@ -95,37 +95,100 @@
     step(k[0], k[1]);
   });
 
-  // ── Touch swipe ──
-  let t0 = null;
+  // ── Swipe: finger, mouse drag, or trackpad ──
   const world = document.getElementById('world');
-  world.addEventListener('touchstart', e => {
-    if (!isGrid() || modalOpen() || e.touches.length !== 1) { t0 = null; return; }
-    if (e.target.closest('#c, .zoom-controls, input, textarea, select, [data-noswipe]')) { t0 = null; return; }
-    const el = cur.el, t = e.touches[0];
-    t0 = {
-      x: t.clientX, y: t.clientY,
-      atTop: el.scrollTop <= 2, atBottom: el.scrollTop + el.clientHeight >= el.scrollHeight - 2,
-    };
-  }, { passive: true });
-  world.addEventListener('touchend', e => {
-    if (!t0) return;
-    const t = e.changedTouches[0], dx = t.clientX - t0.x, dy = t.clientY - t0.y;
-    const s = t0; t0 = null;
-    if (Math.max(Math.abs(dx), Math.abs(dy)) < 55) return;
-    if (Math.abs(dx) > Math.abs(dy) * 1.2) step(dx < 0 ? 1 : -1, 0);
-    else if (dy < 0 && s.atBottom) step(0, 1);
-    else if (dy > 0 && s.atTop) step(0, -1);
-  }, { passive: true });
+  const NO_SWIPE = '#c, .zoom-controls, input, textarea, select, [data-noswipe]';
 
-  // ── Trackpad horizontal swipe ──
-  let wheelLock = 0;
+  // Can anything between the pointer and the room still scroll this way? (dy: 1 = down)
+  function canScroll(target, dy) {
+    for (let el = target; el && el !== world; el = el.parentElement) {
+      if (el.scrollHeight <= el.clientHeight + 2) continue;
+      if (!/auto|scroll/.test(getComputedStyle(el).overflowY)) continue;
+      if (dy > 0 ? el.scrollTop + el.clientHeight < el.scrollHeight - 2 : el.scrollTop > 2) return true;
+    }
+    return false;
+  }
+
+  let drag = null, swallowClick = false;
+  function startDrag(x, y, target) {
+    drag = null;
+    if (!isGrid() || modalOpen() || target.closest(NO_SWIPE)) return;
+    drag = { x, y, target, axis: null, dist: 0 };
+  }
+  // Returns true once the gesture is a swipe (the caller then blocks scrolling/selecting).
+  function moveDrag(x, y) {
+    if (!drag) return false;
+    const dx = x - drag.x, dy = y - drag.y;
+    if (!drag.axis) {
+      if (Math.max(Math.abs(dx), Math.abs(dy)) < 10) return false;
+      drag.axis = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y';
+      if (drag.axis === 'y' && canScroll(drag.target, dy < 0 ? 1 : -1)) { drag = null; return false; }
+      camera.style.transition = 'none';
+      root.classList.add('swiping');
+    }
+    drag.dist = drag.axis === 'x' ? dx : dy;
+    const dir = drag.dist < 0 ? 1 : -1;
+    const next = at(cur.x + (drag.axis === 'x' ? dir : 0), cur.y + (drag.axis === 'y' ? dir : 0));
+    // Follow the pointer; resist when there's no room that way.
+    camera.style.setProperty('--d' + drag.axis, (next ? drag.dist : drag.dist * .2) + 'px');
+    return true;
+  }
+  function endDrag(cancelled) {
+    const d = drag; drag = null;
+    if (!d || !d.axis) return;
+    camera.style.transition = '';
+    root.classList.remove('swiping');
+    camera.offsetWidth; // apply the transition before snapping
+    camera.style.removeProperty('--dx');
+    camera.style.removeProperty('--dy');
+    if (cancelled || Math.abs(d.dist) < 70) return;
+    const dir = d.dist < 0 ? 1 : -1;
+    step(d.axis === 'x' ? dir : 0, d.axis === 'y' ? dir : 0);
+  }
+
+  world.addEventListener('touchstart', e => {
+    if (e.touches.length !== 1) { endDrag(true); return; }
+    startDrag(e.touches[0].clientX, e.touches[0].clientY, e.target);
+  }, { passive: true });
+  world.addEventListener('touchmove', e => {
+    if (e.touches.length === 1 && moveDrag(e.touches[0].clientX, e.touches[0].clientY)) e.preventDefault();
+  }, { passive: false });
+  world.addEventListener('touchend', () => endDrag(false));
+  world.addEventListener('touchcancel', () => endDrag(true));
+
+  world.addEventListener('mousedown', e => {
+    swallowClick = false;
+    if (e.button === 0) startDrag(e.clientX, e.clientY, e.target);
+  });
+  window.addEventListener('mousemove', e => {
+    if (e.buttons !== 1) { if (drag && drag.axis) endDrag(true); return; }
+    if (moveDrag(e.clientX, e.clientY)) {
+      e.preventDefault();
+      swallowClick = true; // a drag that started on a link must not follow it
+      window.getSelection().removeAllRanges();
+    }
+  });
+  window.addEventListener('mouseup', () => endDrag(false));
+  world.addEventListener('dragstart', e => { if (isGrid()) e.preventDefault(); });
+  window.addEventListener('click', e => {
+    if (swallowClick) { swallowClick = false; e.preventDefault(); e.stopPropagation(); }
+  }, true);
+
+  // Trackpad / wheel: one room per gesture, and only if the room was already
+  // scrolled to its edge when the gesture began.
+  let gesture = null, quiet;
   world.addEventListener('wheel', e => {
-    if (!isGrid() || modalOpen() || e.target.closest('#c')) return;
-    if (Math.abs(e.deltaX) < 40 || Math.abs(e.deltaX) < Math.abs(e.deltaY) * 1.5) return;
-    const now = Date.now();
-    if (now < wheelLock) return;
-    wheelLock = now + 800;
-    step(e.deltaX > 0 ? 1 : -1, 0);
+    if (!isGrid() || modalOpen() || e.ctrlKey || e.target.closest('#c')) return;
+    clearTimeout(quiet);
+    quiet = setTimeout(() => { gesture = null; }, 220);
+    if (!gesture) gesture = { x: 0, y: 0, done: false, down: canScroll(e.target, 1), up: canScroll(e.target, -1) };
+    if (gesture.done) return;
+    gesture.x += e.deltaX; gesture.y += e.deltaY;
+    const ax = Math.abs(gesture.x), ay = Math.abs(gesture.y);
+    if (Math.max(ax, ay) < 60) return;
+    gesture.done = true;
+    if (ax > ay) step(gesture.x > 0 ? 1 : -1, 0);
+    else if (gesture.y > 0 ? !gesture.down : !gesture.up) step(0, gesture.y > 0 ? 1 : -1);
   }, { passive: true });
 
   // ── Links to rooms (nav, hero buttons) and hash changes ──

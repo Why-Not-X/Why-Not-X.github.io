@@ -307,7 +307,7 @@ footer { text-align: center; padding: 24px; font-size: 10.5px; color: var(--text
 .grid #world { position: fixed; inset: 0; overflow: hidden; }
 .grid #camera {
   position: absolute; inset: 0;
-  transform: translate(calc(var(--cx, 0) * -100%), calc(var(--cy, 0) * -100%));
+  transform: translate(calc(var(--cx, 0) * -100% + var(--dx, 0px)), calc(var(--cy, 0) * -100% + var(--dy, 0px)));
   transition: transform .6s cubic-bezier(.65, 0, .25, 1);
   will-change: transform;
 }
@@ -414,3 +414,6 @@ html:not(.grid) .edge { display: none !important; }
 
 /* Round badge art: fit inside the hexagon instead of cropping to cover it */
 .lt-hex.lt-badge { background-size: auto 91%; background-repeat: no-repeat; }
+
+/* While a swipe is in progress */
+.grid.swiping, .grid.swiping * { user-select: none; -webkit-user-select: none; cursor: grabbing !important; }
