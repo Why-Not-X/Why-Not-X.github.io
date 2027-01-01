@@ -11,6 +11,10 @@ try{v=new URLSearchParams(location.search).get('view');if(v)localStorage.setItem
 if(v!=='classic')d.classList.add('grid');})();
 </script>
 <link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="rooms/ball-drop/room.css">
+<link rel="stylesheet" href="rooms/penguin/room.css">
+<link rel="stylesheet" href="rooms/whiteboard/room.css">
+<link rel="stylesheet" href="rooms/mailbox/room.css">
 </head>
 <body>
 
@@ -128,6 +132,30 @@ if(v!=='classic')d.classList.add('grid');})();
 </section>
 </div>
 
+<div class="room" data-id="ball-drop" data-name="Ball drop" data-x="1" data-y="1">
+<section id="ball-drop" class="play-room" data-room="ball-drop" aria-label="Ball drop">
+  <div class="play-mount"></div>
+</section>
+</div>
+
+<div class="room" data-id="penguin" data-name="Penguin" data-x="-1" data-y="1">
+<section id="penguin" class="play-room" data-room="penguin" aria-label="Penguin">
+  <div class="play-mount"></div>
+</section>
+</div>
+
+<div class="room" data-id="whiteboard" data-name="Whiteboard" data-x="1" data-y="-1">
+<section id="whiteboard" class="play-room" data-room="whiteboard" aria-label="Whiteboard">
+  <div class="play-mount"></div>
+</section>
+</div>
+
+<div class="room" data-id="mailbox" data-name="Mailbox" data-x="-1" data-y="-1">
+<section id="mailbox" class="play-room" data-room="mailbox" aria-label="Mailbox">
+  <div class="play-mount"></div>
+</section>
+</div>
+
 <div class="room" data-id="contact" data-name="Contact" data-x="0" data-y="-1">
 <section id="contact">
   <div class="sec-head" style="padding-top:0">
@@ -156,5 +184,10 @@ if(v!=='classic')d.classList.add('grid');})();
 <script src="js/evidence.js"></script>
 <script src="js/main.js"></script>
 <script src="js/grid.js"></script>
+<script src="rooms/ball-drop/room.js"></script>
+<script src="rooms/penguin/room.js"></script>
+<script src="rooms/whiteboard/room.js"></script>
+<script src="rooms/mailbox/room.js"></script>
+<script src="js/playrooms.js"></script>
 </body>
 </html>

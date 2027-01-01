@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mailbox room demo</title>
+<link rel="stylesheet" href="../../css/style.css">
+<link rel="stylesheet" href="room.css">
+<style>
+  #demo { min-height: 100vh; --mb-pad-top: 24px; --mb-pad-bottom: 40px; }
+</style>
+</head>
+<body>
+
+<main id="demo"></main>
+<noscript>This room needs JavaScript.</noscript>
+
+<script src="room.js"></script>
+<script>
+  (function () {
+    var room = window.Rooms.mailbox;
+    room.mount(document.getElementById('demo'));
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden) room.pause(); else room.resume();
+    });
+  })();
+</script>
+</body>
+</html>

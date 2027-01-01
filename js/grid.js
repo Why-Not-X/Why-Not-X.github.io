@@ -178,7 +178,7 @@
   // scrolled to its edge when the gesture began.
   let gesture = null, quiet;
   world.addEventListener('wheel', e => {
-    if (!isGrid() || modalOpen() || e.ctrlKey || e.target.closest('#c')) return;
+    if (!isGrid() || modalOpen() || e.ctrlKey || e.target.closest('#c, [data-noswipe]')) return;
     clearTimeout(quiet);
     quiet = setTimeout(() => { gesture = null; }, 220);
     if (!gesture) gesture = { x: 0, y: 0, done: false, down: canScroll(e.target, 1), up: canScroll(e.target, -1) };

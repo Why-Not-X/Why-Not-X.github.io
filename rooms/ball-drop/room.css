@@ -1,0 +1,107 @@
+/* Ball Drop room. Everything is scoped under .room-ball-drop and uses the site
+   palette from css/style.css, with fallbacks so it also works on its own. */
+.room-ball-drop {
+  --bd-w: 360;
+  --bd-h: 600;
+  /* Vertical space used by nav, controls card, gaps and the dock. */
+  --bd-chrome: 245px;
+  box-sizing: border-box;
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 68px 16px 72px;
+  background: var(--gold, #FFC43D);
+  color: var(--text, #3c4433);
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+}
+.room-ball-drop *,
+.room-ball-drop *::before,
+.room-ball-drop *::after { box-sizing: border-box; }
+
+.room-ball-drop .bd-card,
+.room-ball-drop .bd-stage {
+  background: #FFFFFF;
+  border-radius: 16px;
+  box-shadow: var(--shadow, 0 1px 3px rgba(30, 40, 10, 0.06), 0 8px 24px rgba(30, 40, 10, 0.05));
+}
+
+.room-ball-drop .bd-card {
+  width: 100%;
+  max-width: 400px;
+  padding: 10px 14px;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  grid-template-areas: "title buttons" "status status";
+  align-items: center;
+  column-gap: 10px;
+}
+.room-ball-drop .bd-title {
+  grid-area: title;
+  margin: 0;
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--text-bright, #16231a);
+}
+.room-ball-drop .bd-status {
+  grid-area: status;
+  min-height: 1.5em;
+  margin: 6px 0 0;
+  font-size: 12.5px;
+  color: var(--muted, #6b7460);
+}
+.room-ball-drop .bd-buttons { grid-area: buttons; display: flex; gap: 8px; }
+
+.room-ball-drop .bd-btn {
+  min-height: 44px;
+  min-width: 64px;
+  padding: 8px 14px;
+  border: 1px solid var(--border, #E3E8C9);
+  border-radius: 8px;
+  background: #FFFFFF;
+  color: var(--text, #3c4433);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.room-ball-drop .bd-drop {
+  min-width: 96px;
+  background: var(--accent, #06D6A0);
+  border-color: transparent;
+  color: #07231a;
+  font-weight: 600;
+}
+.room-ball-drop .bd-btn:disabled { opacity: .5; cursor: default; }
+.room-ball-drop .bd-btn:focus-visible { outline: 3px solid var(--cyan, #1B9AAA); outline-offset: 2px; }
+
+/* The stage hugs the canvas so the margins around it still swipe between rooms.
+   Width follows the screen height so the whole machine stays visible. */
+.room-ball-drop .bd-stage {
+  width: calc((100vh - var(--bd-chrome)) * var(--bd-w) / var(--bd-h));
+  width: calc((100dvh - var(--bd-chrome)) * var(--bd-w) / var(--bd-h));
+  min-width: 240px;
+  max-width: min(100% - 24px, 440px);
+  padding: 6px;
+  flex-shrink: 0;
+}
+.room-ball-drop .bd-canvas {
+  display: block;
+  position: static; /* css/style.css positions every canvas for the skill tree */
+  width: 100%;
+  height: auto;
+  aspect-ratio: var(--bd-w) / var(--bd-h);
+  border-radius: 11px;
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+@media (min-width: 821px) {
+  /* Clear the desktop edge arrows. */
+  .room-ball-drop { --bd-chrome: 250px; padding: 84px 72px 64px; }
+}

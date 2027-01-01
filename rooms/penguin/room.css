@@ -1,0 +1,111 @@
+/* Penguin terrarium. Everything is scoped under .room-penguin.
+   The site's global canvas rules (absolute, grab cursor) are overridden here. */
+.room-penguin, .room-penguin * { box-sizing: border-box; margin: 0; padding: 0; }
+
+.room-penguin {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 72px 12px 84px; /* clear the site's nav and room dock */
+  background: var(--cyan, #1B9AAA);
+  color: var(--text, #3c4433);
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  line-height: 1.5;
+  text-align: center;
+}
+
+.room-penguin .pg-card {
+  width: 100%;
+  max-width: 520px;
+  /* Shrink on short screens so the buttons stay in view. */
+  max-width: clamp(340px, calc((100vh - 430px) * 1.333), 520px);
+  padding: 16px 14px 14px;
+  background: var(--bg, #FFFFFF);
+  border-radius: 16px;
+  box-shadow: var(--shadow, 0 1px 3px rgba(30, 40, 10, .06), 0 8px 24px rgba(30, 40, 10, .05));
+}
+
+.room-penguin .pg-eyebrow {
+  font-size: 10px; letter-spacing: .28em; text-transform: uppercase;
+  color: var(--gold-text, #8a5c07); font-weight: 700;
+}
+.room-penguin .pg-title {
+  font-size: 22px; font-weight: 600; color: var(--text-bright, #16231a);
+}
+
+.room-penguin .pg-stage {
+  position: relative;
+  width: 100%;
+  margin-top: 8px;
+  aspect-ratio: 4 / 3;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.room-penguin .pg-canvas {
+  display: block;
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+  /* Sideways strokes reach the penguin; vertical drags still scroll the room. */
+  touch-action: pan-y pinch-zoom;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.room-penguin .pg-status {
+  margin-top: 8px;
+  min-height: 3em; /* two lines, so the buttons never jump */
+  display: flex; align-items: center; justify-content: center;
+  font-size: 13px; font-weight: 600; color: var(--text-bright, #16231a);
+}
+
+.room-penguin .pg-meters {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 6px 10px;
+  max-width: 300px;
+  margin: 2px auto 0;
+  font-size: 11px;
+  color: var(--muted, #6b7460);
+  text-align: right;
+}
+.room-penguin .pg-meter {
+  height: 8px; border-radius: 4px; overflow: hidden;
+  background: var(--border, #E3E8C9);
+}
+.room-penguin .pg-meter i {
+  display: block; height: 100%; width: 0; border-radius: 4px;
+  background: var(--accent, #06D6A0);
+  transition: width .4s;
+}
+.room-penguin .pg-mood i { background: var(--pink, #EF476F); }
+
+.room-penguin .pg-actions { display: flex; justify-content: center; gap: 10px; margin-top: 12px; }
+.room-penguin .pg-btn {
+  min-height: 44px; min-width: 120px;
+  padding: 10px 18px;
+  font: inherit; font-size: 13px; font-weight: 600;
+  border-radius: 8px;
+  border: 1px solid var(--border, #E3E8C9);
+  background: var(--bg, #FFFFFF);
+  color: var(--text-bright, #16231a);
+  cursor: pointer;
+  touch-action: manipulation; /* no double-tap zoom when feeding quickly */
+}
+.room-penguin .pg-feed { background: var(--accent, #06D6A0); border-color: transparent; color: #07231a; }
+.room-penguin .pg-btn:hover { border-color: var(--muted, #6b7460); }
+.room-penguin .pg-btn:focus-visible { outline: 2px solid var(--cyan-text, #12707c); outline-offset: 2px; }
+
+.room-penguin .pg-hint { margin-top: 10px; font-size: 11px; color: var(--muted, #6b7460); }
+.room-penguin .pg-note { margin-top: 4px; font-size: 11px; color: var(--pink-text, #b32b52); }
+.room-penguin .pg-note[hidden] { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .room-penguin .pg-meter i { transition: none; }
+}

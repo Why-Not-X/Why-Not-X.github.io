@@ -1,0 +1,183 @@
+/* Mailbox room. Everything is scoped under .room-mailbox.
+   Scene geometry (px, 280 x 400): the envelope box sits at (10, 150), 260 x 160.
+   The letter starts 150px above it and is 240 x 270 in three 90px panels.
+   The mailbox is at (30, 170), so its slot is at y = 244.
+   room.js relies on these numbers (REST_Y, SLOT_Y, GONE_Y). */
+
+.room-mailbox {
+  background: var(--gold, #FFC43D);
+  color: var(--text, #3c4433);
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  line-height: 1.5;
+  padding: var(--mb-pad-top, 84px) 16px var(--mb-pad-bottom, 96px);
+}
+.room-mailbox * { box-sizing: border-box; }
+.room-mailbox [hidden] { display: none !important; }
+
+.room-mailbox .mb-sr {
+  position: absolute; width: 1px; height: 1px; overflow: hidden;
+  clip-path: inset(50%); white-space: nowrap;
+}
+
+/* ── Header card ── */
+.room-mailbox .mb-head {
+  max-width: 480px; margin: 0 auto; padding: 20px 20px; text-align: center;
+  background: #fff; border-radius: 16px;
+  box-shadow: var(--shadow, 0 8px 24px rgba(30, 40, 10, .08));
+}
+/* The grid shows edge arrows from 821px up; keep the "up" arrow off the text. */
+@media (min-width: 821px) {
+  .room-mailbox .mb-head { padding-top: 34px; }
+}
+.room-mailbox .mb-eyebrow { font-size: 10px; letter-spacing: .28em; text-transform: uppercase; color: var(--gold-text, #8a5c07); font-weight: 700; }
+.room-mailbox .mb-title { font-size: clamp(22px, 3.4vw, 30px); color: var(--text-bright, #16231a); margin: 6px 0 0; font-weight: 600; }
+.room-mailbox .mb-desc { font-size: 13px; color: var(--muted, #6b7460); margin: 6px 0 0; }
+
+.room-mailbox .mb-stage { position: relative; max-width: 480px; margin: 16px auto 0; }
+
+/* ── The letter being written ── */
+.room-mailbox .mb-paper {
+  position: relative; padding: 22px 18px;
+  background: var(--cream, #F8FFE5); border-radius: 6px;
+  box-shadow: 0 10px 30px rgba(60, 40, 0, .18);
+}
+.room-mailbox .mb-salutation,
+.room-mailbox .mb-message {
+  font-family: 'Bradley Hand', 'Segoe Print', 'Noteworthy', cursive;
+  color: var(--text-bright, #16231a);
+}
+.room-mailbox .mb-salutation { font-size: 20px; margin: 0 0 6px; }
+.room-mailbox .mb-message {
+  display: block; width: 100%; min-height: 228px; resize: vertical;
+  border: 0; padding: 0 2px; font-size: 18px; line-height: 28px;
+  background: repeating-linear-gradient(transparent 0 27px, var(--border, #E3E8C9) 27px 28px);
+  background-attachment: local;
+}
+.room-mailbox .mb-count { font-size: 11px; color: var(--muted, #6b7460); text-align: right; margin: 4px 0 0; }
+.room-mailbox .mb-field { margin: 10px 0 0; }
+.room-mailbox .mb-field label { display: block; font-size: 11px; color: var(--muted, #6b7460); margin-bottom: 3px; }
+.room-mailbox .mb-field input {
+  width: 100%; min-height: 40px; padding: 6px 10px; font: inherit; font-size: 16px; /* 16px stops iOS zooming in */
+  color: var(--text-bright, #16231a); background: #fff;
+  border: 1px solid var(--border, #E3E8C9); border-radius: 8px;
+}
+.room-mailbox .mb-trap { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+.room-mailbox .mb-error { font-size: 12.5px; color: var(--pink-text, #b32b52); font-weight: 600; margin: 8px 0 0; }
+.room-mailbox .mb-error:empty { margin: 0; }
+.room-mailbox .mb-paper > .mb-primary { width: 100%; margin-top: 14px; }
+
+.room-mailbox :is(textarea, input, button, a, h3):focus-visible {
+  outline: 3px solid var(--cyan, #1B9AAA); outline-offset: 2px;
+}
+
+/* ── Buttons ── */
+.room-mailbox .mb-btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 44px; padding: 10px 20px; margin: 0;
+  font: inherit; font-size: 13px; font-weight: 600; text-decoration: none;
+  border: 1px solid transparent; border-radius: 8px; cursor: pointer;
+}
+.room-mailbox .mb-primary { background: var(--accent, #06D6A0); color: #07231a; }
+.room-mailbox .mb-secondary { background: #fff; color: var(--text, #3c4433); border-color: var(--border, #E3E8C9); }
+.room-mailbox .mb-quiet { background: none; color: var(--text-bright, #16231a); text-decoration: underline; font-weight: 500; }
+
+/* ── Scene ── */
+.room-mailbox .mb-scene { position: relative; width: 280px; height: 400px; margin: 0 auto; }
+.room-mailbox .mb-envelope {
+  position: absolute; left: 10px; top: 150px; width: 260px; height: 160px;
+  z-index: 2; perspective: 800px; touch-action: none; user-select: none; -webkit-user-select: none;
+  pointer-events: none;
+}
+.room-mailbox[data-step="post"] .mb-envelope { pointer-events: auto; cursor: grab; }
+.room-mailbox[data-step="post"] .mb-envelope:active { cursor: grabbing; }
+
+.room-mailbox .mb-env-back,
+.room-mailbox .mb-env-flap,
+.room-mailbox .mb-env-front { position: absolute; inset: 0; opacity: 0; }
+.room-mailbox .mb-env-back { z-index: 0; background: #e9dcc0; border-radius: 3px; }
+.room-mailbox .mb-env-flap { z-index: 1; transform-origin: 50% 0; transform: rotateX(180deg); }
+.room-mailbox .mb-sheet { position: absolute; z-index: 2; left: 10px; top: -150px; width: 240px; height: 270px; perspective: 900px; }
+.room-mailbox .mb-env-front { z-index: 3; }
+.room-mailbox .mb-envelope svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.room-mailbox .mb-envelope path { fill: #fff8e6; stroke: #c9b48a; stroke-width: 1.5; stroke-linejoin: round; }
+.room-mailbox .mb-env-flap path { fill: #f6ead0; }
+.room-mailbox .mb-envelope path.mb-crease { fill: none; }
+
+.room-mailbox .mb-env-to,
+.room-mailbox .mb-env-from {
+  position: absolute; left: 50%; transform: translateX(-50%); max-width: 62%;
+  overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+  font-family: 'Bradley Hand', 'Segoe Print', 'Noteworthy', cursive; color: var(--text-bright, #16231a);
+}
+.room-mailbox .mb-env-to { bottom: 24px; font-size: 18px; }
+.room-mailbox .mb-env-from { bottom: 7px; font-size: 12px; }
+.room-mailbox .mb-stamp {
+  position: absolute; right: 12px; bottom: 12px; width: 28px; height: 34px;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--cyan, #1B9AAA); color: #fff; border: 3px dotted #fff;
+}
+.room-mailbox .mb-seal {
+  position: absolute; z-index: 5; left: 114px; top: 78px; width: 32px; height: 32px;
+  display: flex; align-items: center; justify-content: center;
+  border-radius: 50%; background: var(--pink, #EF476F); color: #fff; font-size: 15px;
+  box-shadow: 0 2px 4px rgba(60, 10, 20, .35); transform: scale(0);
+}
+
+/* ── The folding letter ── */
+.room-mailbox .mb-panel { position: absolute; left: 0; width: 240px; height: 90px; transform-style: preserve-3d; }
+.room-mailbox .mb-panel-0 { top: 0; z-index: 3; transform-origin: 50% 100%; }
+.room-mailbox .mb-panel-1 { top: 90px; z-index: 1; }
+.room-mailbox .mb-panel-2 { top: 180px; z-index: 2; transform-origin: 50% 0; }
+.room-mailbox .mb-face {
+  position: absolute; inset: 0; overflow: hidden; background: var(--cream, #F8FFE5);
+  backface-visibility: hidden; -webkit-backface-visibility: hidden;
+}
+.room-mailbox .mb-face-back { background: #eef3d8; transform: rotateX(180deg); box-shadow: inset 0 0 0 1px #d5dbb6; }
+.room-mailbox .mb-page {
+  position: absolute; left: 0; width: 240px; height: 270px; padding: 14px; overflow: hidden;
+  white-space: pre-wrap; overflow-wrap: anywhere;
+  font: 12px/17px 'Bradley Hand', 'Segoe Print', 'Noteworthy', cursive; color: var(--text-bright, #16231a);
+}
+.room-mailbox .mb-page-0 { top: 0; }
+.room-mailbox .mb-page-1 { top: -90px; }
+.room-mailbox .mb-page-2 { top: -180px; }
+
+/* ── Mailbox ── */
+.room-mailbox .mb-mailbox {
+  position: absolute; z-index: 1; left: 30px; top: 170px; width: 220px; height: 230px;
+  overflow: visible; opacity: 0;
+}
+.room-mailbox .mb-ground { fill: rgba(80, 50, 0, .22); }
+.room-mailbox .mb-post { fill: var(--gold-text, #8a5c07); }
+.room-mailbox .mb-box { fill: var(--cyan, #1B9AAA); stroke: var(--cyan-text, #12707c); stroke-width: 3; }
+.room-mailbox .mb-slot { fill: #06343a; }
+.room-mailbox .mb-box-label { fill: #fff; font-size: 17px; font-weight: 700; letter-spacing: .2em; }
+.room-mailbox .mb-flag { fill: var(--pink, #EF476F); transform-box: view-box; transform-origin: 203px 125px; transform: rotate(180deg); }
+
+/* Once posted, only the mailbox is needed. */
+.room-mailbox:is([data-step="sending"], [data-step="done"]) .mb-scene { height: 220px; }
+.room-mailbox:is([data-step="sending"], [data-step="done"]) .mb-mailbox { top: -10px; }
+
+/* ── Actions and result ── */
+.room-mailbox .mb-actions { display: flex; flex-direction: column; align-items: center; gap: 8px; margin-top: 12px; }
+.room-mailbox .mb-hint { font-size: 12px; color: var(--text-bright, #16231a); text-align: center; margin: 0; }
+.room-mailbox .mb-result {
+  margin-top: 8px; padding: 20px; text-align: center; background: #fff; border-radius: 16px;
+  box-shadow: var(--shadow, 0 8px 24px rgba(30, 40, 10, .08));
+}
+.room-mailbox .mb-result h3 { font-size: 19px; color: var(--text-bright, #16231a); margin: 0; }
+.room-mailbox .mb-result p { font-size: 13px; margin: 8px 0 0; overflow-wrap: anywhere; }
+.room-mailbox .mb-fallback { display: flex; flex-direction: column; gap: 8px; margin-top: 14px; }
+.room-mailbox .mb-fallback a.mb-primary { color: #07231a; }
+.room-mailbox .mb-result .mb-note { font-size: 12px; color: var(--muted, #6b7460); margin: 0; }
+.room-mailbox .mb-copybox {
+  width: 100%; padding: 8px; font: inherit; font-size: 16px;
+  border: 1px solid var(--border, #E3E8C9); border-radius: 8px;
+}
+.room-mailbox .mb-row { display: flex; flex-wrap: wrap; justify-content: center; margin-top: 8px; }
+
+.room-mailbox.mb-paused * { animation-play-state: paused !important; }
+
+@media (prefers-reduced-motion: reduce) {
+  .room-mailbox * { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}

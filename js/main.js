@@ -259,7 +259,7 @@ async function loadLifeTimeline() {
               <div class="lt-date">${ev.date}</div>
               <div class="lt-event-title">${ev.title}</div>
               ${ev.desc ? `<div class="lt-event-desc">${ev.desc}</div>` : ''}
-              ${ev.link ? `<a class="lt-event-link" href="${ev.link}" target="_blank" rel="noopener">View credential ↗</a>` : ''}
+              ${ev.link ? `<a class="lt-event-link" href="${ev.link}" target="_blank" rel="noopener">${ev.linkText || 'View credential'} ↗</a>` : ''}
             </div>
           </div>`).join('')
       : '<div class="lt-empty">No events yet — add some in timeline-editor.html.</div>';

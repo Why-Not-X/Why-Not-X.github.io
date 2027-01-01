@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Whiteboard — demo</title>
+<link rel="stylesheet" href="room.css">
+<style>
+  html, body { margin: 0; height: 100%; background: #F8FFE5; }
+  /* No site nav or minimap here, so the room needs less breathing room. */
+  #demo { height: 100%; --wb-pad-top: 20px; --wb-pad-bottom: 24px; }
+</style>
+</head>
+<body>
+<main id="demo"></main>
+<script src="room.js"></script>
+<script>window.Rooms.whiteboard.mount(document.getElementById('demo'));</script>
+</body>
+</html>

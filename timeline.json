@@ -11,14 +11,18 @@
       "desc": "Use timeline-editor.html to add, remove, and reorder your own events."
     },
     {
-      "date": "2024",
-      "title": "Placeholder event three",
-      "desc": "Dates can be a year, a month + year, or a full date — whatever reads best."
+      "date": "May 2024",
+      "title": "DPS Seal of Biliteracy",
+      "desc": "Graduated from Denver Public Schools with the Seal of Biliteracy, recognizing proficiency in English and Spanish.",
+      "link": "https://mle.dpsk12.org/page/seal-of-biliteracy",
+      "linkText": "About the seal"
     },
     {
-      "date": "2025",
-      "title": "Placeholder event four",
-      "desc": "Short description of what happened and why it mattered."
+      "date": "2024",
+      "title": "FRC Team 1410: Regional Winners and Impact Award",
+      "desc": "With The Kraken, George Washington High School robotics: won the Utah Regional, received the FIRST Impact Award at the Colorado Regional, and qualified for the FIRST Championship.",
+      "link": "https://frc-events.firstinspires.org/2024/team/1410",
+      "linkText": "View team results"
     },
     {
       "date": "May 2026",

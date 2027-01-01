@@ -295,7 +295,7 @@ footer { text-align: center; padding: 24px; font-size: 10.5px; color: var(--text
   }
   .lt-head { text-align: left; padding: 22px 22px 0; }
   .lt-list { width: auto; margin: 20px 22px 0; }
-  #hero, #tree-section, #experience, #contact, footer { margin-left: 280px; }
+  #hero, #tree-section, #experience, #contact, .play-room, footer { margin-left: 280px; }
 }
 
 /* ══ Grid / "world" mode ═════════════════════════════════════════════════════
@@ -417,3 +417,13 @@ html:not(.grid) .edge { display: none !important; }
 
 /* While a swipe is in progress */
 .grid.swiping, .grid.swiping * { user-select: none; -webkit-user-select: none; cursor: grabbing !important; }
+
+/* ── Play rooms (rooms/<id>/) ─────────────────────────────────────────────── */
+.play-room { min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; }
+.play-mount { flex: 1 0 auto; }
+/* The mailbox styles the mount itself; the others add one child that fills it. */
+.play-mount:not(.room-mailbox) { display: flex; flex-direction: column; }
+.play-mount:not(.room-mailbox) > * { flex: 1 0 auto; }
+.grid .room > .play-room { min-height: 100%; margin: 0; }
+/* Keep the ball drop's header clear of the "up" arrow in map view. */
+@media (min-width: 821px) { .grid .room-ball-drop { padding-top: 124px; --bd-chrome: 290px; } }
