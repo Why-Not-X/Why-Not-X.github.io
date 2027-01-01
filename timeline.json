@@ -1,14 +1,18 @@
 {
   "events": [
     {
-      "date": "2022",
-      "title": "Placeholder event one",
-      "desc": "Replace this with something real — a milestone, trip, project, or turning point."
+      "date": "2011",
+      "title": "Started Spanish immersion at the International School of Denver",
+      "desc": "The International School of Denver (ISD) is an independent IB World School focused on multilingual learning and global citizenship.",
+      "link": "https://www.isdenver.org/why-isdenver/mission-and-vision",
+      "linkText": "About the school",
+      "photo": "assets/isd-logo.svg",
+      "fit": "badge"
     },
     {
-      "date": "2023",
-      "title": "Placeholder event two",
-      "desc": "Use timeline-editor.html to add, remove, and reorder your own events."
+      "date": "February 2020",
+      "title": "Destination Imagination: Tech Team",
+      "desc": "Member of the tech team for Destination Imagination at ISD."
     },
     {
       "date": "May 2024",
